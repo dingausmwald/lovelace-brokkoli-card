@@ -119,7 +119,9 @@ export const renderAttributes = (card: BrokkoliCard): TemplateResult[] => {
                 icon = String(icon);
                 sensor = String(sensor);
                 current = Number(current);
-                unit_of_measurement = String(unit_of_measurement);
+                // A unitless sensor (pH) has no unit attribute at all. String()
+                // would turn that into the text "undefined" next to the value.
+                unit_of_measurement = unit_of_measurement == null ? "" : String(unit_of_measurement);
                 const display_state = elem === 'health' ? current.toString() : card._hass.formatEntityState(card._hass.states[sensor]).replace(/[^\d,.]/g, "");
                 limits[`max_${elem}`] = { max, min };
                 curr[elem] = current;
