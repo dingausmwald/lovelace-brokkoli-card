@@ -252,8 +252,17 @@ export const renderAttribute = (card: BrokkoliCard, attr: DisplayedAttribute) =>
         label = unitTooltip;
     }
     
+    // A reading entered by hand comes from an input helper. Its dialog is where
+    // the value is typed in, so open that instead of the read-only sensor.
+    const source = card._hass.states[attr.sensor]?.attributes?.external_sensor;
+    const clickTarget = typeof source === 'string'
+        && (source.startsWith('number.') || source.startsWith('input_number.'))
+        && card._hass.states[source]
+        ? source
+        : attr.sensor;
+
     return html`
-        <div class="attribute tooltip ${isCompactMode || isFullWidth ? 'width-100' : ''} ${isFullWidth ? 'full-width' : ''}" data-attribute="${attr.name}" @click="${() => moreInfo(card, attr.sensor)}">
+        <div class="attribute tooltip ${isCompactMode || isFullWidth ? 'width-100' : ''} ${isFullWidth ? 'full-width' : ''}" data-attribute="${attr.name}" @click="${() => moreInfo(card, clickTarget)}">
             <div class="tip">${unsafeHTML(toolTipText)}</div>
             <ha-icon .icon="${icon}"></ha-icon>
             <div class="meter red">
